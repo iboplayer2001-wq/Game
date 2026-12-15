@@ -17,7 +17,6 @@ jobs:
 
       - name: Prepare Godot editor settings
         run: |
-          ls /root/.local/share/godot/export_templates/ || true
           rm -f /root/debug.keystore
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore /root/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
           mkdir -p /root/.config/godot
@@ -38,7 +37,18 @@ jobs:
           export/android/debug_keystore_pass = "android"
           export/android/shutdown_adb_on_exit = true
           EOF
-          tail -n 8 "$SETTINGS"
+
+      - name: Diagnose
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "JAVA_HOME=$JAVA_HOME"
+          java -version 2>&1 || true
+          ls /root/.local/share/godot/export_templates/*/ | head -40 || true
+          ls "${ANDROID_HOME:-/usr/lib/android-sdk}" || true
+          ls "${ANDROID_HOME:-/usr/lib/android-sdk}/build-tools" || true
+          ls "${ANDROID_HOME:-/usr/lib/android-sdk}/cmdline-tools" || true
+          ls -la /root/debug.keystore || true
+          grep "export/android" /root/.config/godot/editor_settings-*.tres || true
 
       - name: Import project resources
         run: godot --headless --verbose --import || true
